@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Tree-sitter grammar for Inno Setup scripts",
+  "license": "MIT",
   "scripts": {
     "generate": "tree-sitter generate",
     "test": "tree-sitter test"
