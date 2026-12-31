@@ -1,0 +1,447 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Inno Setup",
+  "scopeName": "source.innosetup",
+  "patterns": [
+    { "include": "#code-section" },
+    { "include": "#messages-section" },
+    { "include": "#section-header" },
+    { "include": "#directive" },
+    { "include": "#section-line" }
+  ],
+  "repository": {
+    "section-header": {
+      "match": "^\\s*(\\[)(/?[^\\]\\r\\n]+)(\\])\\s*$",
+      "captures": {
+        "1": { "name": "punctuation.definition.section.begin.innosetup" },
+        "2": { "name": "entity.name.section.innosetup entity.name.tag.section.innosetup" },
+        "3": { "name": "punctuation.definition.section.end.innosetup" }
+      }
+    },
+    "code-section": {
+      "comment": "A line of Pascal may start with '[', so only the known section names end [Code].",
+      "begin": "^\\s*(\\[)((?i:Code))(\\])\\s*$",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.section.begin.innosetup" },
+        "2": { "name": "entity.name.section.innosetup entity.name.tag.section.innosetup" },
+        "3": { "name": "punctuation.definition.section.end.innosetup" }
+      },
+      "end": "(?i)(?=^\\s*\\[/?(?:Code|Components|CustomMessages|Dirs|Files|Icons|INI|InstallDelete|ISSigKeys|LangOptions|Languages|Messages|Registry|Run|Setup|Tasks|Types|UninstallDelete|UninstallRun)\\]\\s*$)",
+      "contentName": "meta.embedded.block.pascalscript.innosetup",
+      "patterns": [{ "include": "#pascal" }]
+    },
+    "messages-section": {
+      "comment": "%1, %n and %% are special only in these two sections.",
+      "begin": "^\\s*(\\[)((?i:Messages|CustomMessages))(\\])\\s*$",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.section.begin.innosetup" },
+        "2": { "name": "entity.name.section.innosetup entity.name.tag.section.innosetup" },
+        "3": { "name": "punctuation.definition.section.end.innosetup" }
+      },
+      "end": "(?=^\\s*\\[/?[^\\]\\r\\n]+\\]\\s*$)",
+      "patterns": [
+        { "include": "#directive" },
+        { "include": "#section-comment" },
+        {
+          "begin": "^\\s*([\\w.\\-]+)\\s*(=)",
+          "beginCaptures": {
+            "1": { "name": "support.type.property-name.message.innosetup" },
+            "2": { "name": "keyword.operator.assignment.innosetup" }
+          },
+          "end": "(?=\\n)",
+          "contentName": "string.unquoted.message.innosetup",
+          "patterns": [
+            { "include": "#continuation" },
+            { "name": "constant.character.escape.placeholder.innosetup", "match": "%[0-9n%]" },
+            { "include": "#inline" }
+          ]
+        },
+        { "include": "#inline" }
+      ]
+    },
+
+    "section-line": {
+      "patterns": [
+        { "include": "#section-comment" },
+        { "include": "#setting" },
+        { "include": "#entry" },
+        { "include": "#inline" }
+      ]
+    },
+    "section-comment": {
+      "name": "comment.line.innosetup",
+      "begin": "^\\s*(;|//)",
+      "beginCaptures": { "1": { "name": "punctuation.definition.comment.innosetup" } },
+      "end": "(?=\\n)",
+      "patterns": [{ "include": "#continuation" }]
+    },
+    "continuation": {
+      "comment": "The match takes the line break, so rules that end at (?=\\n) stay open on the next line.",
+      "match": "(?:^|(?<=[ \\t]))(\\\\)[ \\t]*\\n",
+      "captures": { "1": { "name": "punctuation.separator.continuation.innosetup" } }
+    },
+
+    "setting": {
+      "begin": "^\\s*([\\w.\\-]+)\\s*(=)",
+      "beginCaptures": {
+        "1": { "name": "support.type.property-name.setting.innosetup" },
+        "2": { "name": "keyword.operator.assignment.innosetup" }
+      },
+      "end": "(?=\\n)",
+      "patterns": [
+        {
+          "name": "constant.language.boolean.innosetup",
+          "match": "\\G\\s*(?i:yes|no|true|false)(?=\\s*$)"
+        },
+        {
+          "name": "constant.numeric.innosetup",
+          "match": "\\G\\s*(?:[0-9]+(?:\\.[0-9]+)*|\\$[0-9A-Fa-f]+)(?=\\s*$)"
+        },
+        { "include": "#continuation" },
+        { "include": "#inline" },
+        { "name": "string.unquoted.innosetup", "match": "[^{\\\\\\n]+|[{\\\\]" }
+      ]
+    },
+
+    "entry": {
+      "name": "meta.entry.innosetup",
+      "begin": "^\\s*(?=\\w+\\s*:)",
+      "end": "(?=\\n)",
+      "patterns": [
+        { "include": "#continuation" },
+        { "include": "#parameter-expression" },
+        { "include": "#parameter-condition" },
+        { "include": "#parameter-keyword" },
+        { "include": "#parameter-text" }
+      ]
+    },
+    "parameter-expression": {
+      "comment": "The value is a boolean expression or a call to a function of [Code].",
+      "begin": "\\b((?i:Check|BeforeInstall|AfterInstall))\\s*(:)",
+      "beginCaptures": {
+        "1": { "name": "support.type.property-name.parameter.innosetup" },
+        "2": { "name": "punctuation.separator.key-value.innosetup" }
+      },
+      "end": "(;)|(?=\\n)",
+      "endCaptures": { "1": { "name": "punctuation.separator.parameter.innosetup" } },
+      "patterns": [
+        { "include": "#parameter-value" },
+        { "name": "constant.language.boolean.innosetup", "match": "\\b(?i:true|false)\\b" },
+        { "name": "entity.name.function.innosetup", "match": "\\b[A-Za-z_]\\w*\\b" }
+      ]
+    },
+    "parameter-condition": {
+      "comment": "Names of components, tasks and so on, joined by boolean operators.",
+      "begin": "\\b((?i:Components|Tasks|Languages))\\s*(:)",
+      "beginCaptures": {
+        "1": { "name": "support.type.property-name.parameter.innosetup" },
+        "2": { "name": "punctuation.separator.key-value.innosetup" }
+      },
+      "end": "(;)|(?=\\n)",
+      "endCaptures": { "1": { "name": "punctuation.separator.parameter.innosetup" } },
+      "patterns": [
+        { "include": "#parameter-value" },
+        { "name": "variable.other.constant.innosetup", "match": "[\\w\\\\*]+" }
+      ]
+    },
+    "parameter-keyword": {
+      "comment": "Parameters that take words known to the compiler.",
+      "begin": "\\b((?i:Flags|Root|ValueType|Type|Types|Attribs|CopyMode))\\s*(:)",
+      "beginCaptures": {
+        "1": { "name": "support.type.property-name.parameter.innosetup" },
+        "2": { "name": "punctuation.separator.key-value.innosetup" }
+      },
+      "end": "(;)|(?=\\n)",
+      "endCaptures": { "1": { "name": "punctuation.separator.parameter.innosetup" } },
+      "patterns": [
+        { "include": "#parameter-value" },
+        { "name": "constant.language.innosetup", "match": "[^\\s;\"'{}(),]+" }
+      ]
+    },
+    "parameter-text": {
+      "begin": "\\b(\\w+)\\s*(:)",
+      "beginCaptures": {
+        "1": { "name": "support.type.property-name.parameter.innosetup" },
+        "2": { "name": "punctuation.separator.key-value.innosetup" }
+      },
+      "end": "(;)|(?=\\n)",
+      "endCaptures": { "1": { "name": "punctuation.separator.parameter.innosetup" } },
+      "patterns": [
+        { "include": "#parameter-value" },
+        { "name": "string.unquoted.innosetup", "match": "[^\\s;\"'{}(),]+" }
+      ]
+    },
+    "parameter-value": {
+      "patterns": [
+        { "include": "#continuation" },
+        {
+          "name": "string.quoted.double.innosetup",
+          "begin": "\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.innosetup" } },
+          "end": "(\"(?!\"))|(?=\\n)",
+          "endCaptures": { "1": { "name": "punctuation.definition.string.end.innosetup" } },
+          "patterns": [
+            { "name": "constant.character.escape.innosetup", "match": "\"\"" },
+            { "include": "#continuation" },
+            { "include": "#inline" }
+          ]
+        },
+        { "include": "#pascal-string" },
+        { "include": "#inline" },
+        { "name": "keyword.operator.wordlike.innosetup", "match": "\\b(?i:and|or|not)\\b" },
+        {
+          "name": "constant.numeric.innosetup",
+          "match": "(?<![\\w.\\\\$-])(?:[0-9]+(?:\\.[0-9]+)*|\\$[0-9A-Fa-f]+)(?![\\w.\\\\-])"
+        },
+        { "name": "punctuation.separator.comma.innosetup", "match": "," },
+        { "name": "punctuation.section.parens.innosetup", "match": "[()]" }
+      ]
+    },
+
+    "inline": {
+      "patterns": [
+        { "include": "#emit" },
+        { "name": "string.unquoted.innosetup constant.character.escape.innosetup", "match": "\\{\\{" },
+        { "include": "#constant" }
+      ]
+    },
+    "constant": {
+      "comment": "{app}, {cm:Name,arg}, {code:Func|param}, {%VAR|default}. The lookahead wants the closing brace on the same line, so that other braces stay plain text.",
+      "begin": "(\\{)(?=(?:\\\\|%?[A-Za-z]\\w*(?:[:|](?<part>\\{#(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^}\"'\\n])*\\}|\\{\\{|\\{\\g<part>*\\}|[^{}\\n])*)?)\\})(?:((?i:code))(:)([A-Za-z_]\\w*)?|((?i:cm|drive|ini|param|reg))(?=:)|(%\\w+|\\w+|\\\\))",
+      "beginCaptures": {
+        "1": { "name": "punctuation.section.embedded.begin.innosetup" },
+        "3": { "name": "variable.language.constant.innosetup" },
+        "4": { "name": "punctuation.separator.constant.innosetup" },
+        "5": { "name": "entity.name.function.innosetup" },
+        "6": { "name": "variable.language.constant.innosetup" },
+        "7": { "name": "variable.language.constant.innosetup" }
+      },
+      "end": "(\\})|(?=\\n)",
+      "endCaptures": { "1": { "name": "punctuation.section.embedded.end.innosetup" } },
+      "patterns": [
+        { "include": "#inline" },
+        { "name": "punctuation.separator.constant.innosetup", "match": "[:|]" },
+        { "name": "string.unquoted.argument.innosetup", "match": "[^{}:|\\n]+" }
+      ]
+    },
+
+    "emit": {
+      "name": "meta.embedded.inline.ispp.innosetup",
+      "begin": "(\\{#)\\s*((?i:emit)\\b)?",
+      "beginCaptures": {
+        "1": { "name": "punctuation.section.embedded.begin.innosetup" },
+        "2": { "name": "keyword.control.directive.emit.innosetup" }
+      },
+      "end": "(\\})|(?=\\n)",
+      "endCaptures": { "1": { "name": "punctuation.section.embedded.end.innosetup" } },
+      "patterns": [{ "include": "#ispp-expression" }]
+    },
+
+    "directive": {
+      "comment": "In [Code], #13 and #$0D at the start of a line are characters.",
+      "patterns": [
+        {
+          "name": "meta.preprocessor.define.innosetup",
+          "begin": "^\\s*(#)\\s*((?i:define|dim|redim))\\b(?:\\s+((?i:public|protected|private))\\b(?=\\s+\\w))?(?:\\s+(?:([A-Za-z_]\\w*)(?=\\()|([A-Za-z_]\\w*)))?",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.directive.innosetup keyword.control.directive.innosetup" },
+            "2": { "name": "keyword.control.directive.define.innosetup" },
+            "3": { "name": "storage.modifier.innosetup" },
+            "4": { "name": "entity.name.function.preprocessor.innosetup" },
+            "5": { "name": "variable.other.constant.preprocessor.innosetup" }
+          },
+          "end": "(?=\\n)",
+          "patterns": [{ "include": "#directive-body" }]
+        },
+        {
+          "name": "meta.preprocessor.include.innosetup",
+          "begin": "^\\s*(#)\\s*((?i:include))\\b",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.directive.innosetup keyword.control.directive.innosetup" },
+            "2": { "name": "keyword.control.directive.include.innosetup" }
+          },
+          "end": "(?=\\n)",
+          "patterns": [
+            { "name": "string.quoted.other.lt-gt.include.innosetup", "match": "\\G\\s*<[^>\\n]+>" },
+            { "include": "#directive-body" }
+          ]
+        },
+        {
+          "name": "meta.preprocessor.error.innosetup",
+          "begin": "^\\s*(#)\\s*((?i:error))\\b",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.directive.innosetup keyword.control.directive.innosetup" },
+            "2": { "name": "keyword.control.directive.error.innosetup" }
+          },
+          "end": "(?=\\n)",
+          "contentName": "string.unquoted.error.innosetup",
+          "patterns": [{ "include": "#continuation" }, { "include": "#emit" }]
+        },
+        {
+          "name": "meta.preprocessor.sub.innosetup",
+          "begin": "^\\s*(#)\\s*((?i:sub))\\b(?:\\s+([A-Za-z_]\\w*))?",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.directive.innosetup keyword.control.directive.innosetup" },
+            "2": { "name": "keyword.control.directive.sub.innosetup" },
+            "3": { "name": "entity.name.function.preprocessor.innosetup" }
+          },
+          "end": "(?=\\n)",
+          "patterns": [{ "include": "#directive-body" }]
+        },
+        {
+          "name": "meta.preprocessor.innosetup",
+          "begin": "^\\s*(#)(?![0-9$])\\s*((?i:if|ifdef|ifndef|ifexist|ifnexist|elif|else|endif|endsub|undef|emit|expr|call|for|insert|append|file|pragma|preproc|endpreproc)\\b)?",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.directive.innosetup keyword.control.directive.innosetup" },
+            "2": { "name": "keyword.control.directive.innosetup" }
+          },
+          "end": "(?=\\n)",
+          "patterns": [{ "include": "#directive-body" }]
+        }
+      ]
+    },
+    "directive-body": {
+      "patterns": [
+        {
+          "name": "comment.line.innosetup",
+          "begin": ";|//",
+          "beginCaptures": { "0": { "name": "punctuation.definition.comment.innosetup" } },
+          "end": "(?=\\n)",
+          "patterns": [{ "include": "#continuation" }]
+        },
+        { "include": "#ispp-expression" }
+      ]
+    },
+    "ispp-expression": {
+      "patterns": [
+        { "include": "#continuation" },
+        { "name": "comment.block.innosetup", "begin": "/\\*", "end": "\\*/|(?=\\n)" },
+        {
+          "name": "string.quoted.double.ispp.innosetup",
+          "begin": "\"",
+          "end": "\"(?!\")|(?=\\n)",
+          "patterns": [{ "name": "constant.character.escape.innosetup", "match": "\"\"" }]
+        },
+        {
+          "name": "string.quoted.single.ispp.innosetup",
+          "begin": "'",
+          "end": "'(?!')|(?=\\n)",
+          "patterns": [{ "name": "constant.character.escape.innosetup", "match": "''" }]
+        },
+        {
+          "comment": "A ';' in brackets separates expressions and does not start a comment.",
+          "begin": "\\(",
+          "beginCaptures": { "0": { "name": "punctuation.section.parens.begin.innosetup" } },
+          "end": "(\\))|(?=\\n)",
+          "endCaptures": { "1": { "name": "punctuation.section.parens.end.innosetup" } },
+          "patterns": [{ "include": "#ispp-expression" }]
+        },
+        {
+          "begin": "\\{",
+          "beginCaptures": { "0": { "name": "punctuation.section.braces.begin.innosetup" } },
+          "end": "(\\})|(?=\\n)",
+          "endCaptures": { "1": { "name": "punctuation.section.braces.end.innosetup" } },
+          "patterns": [{ "include": "#ispp-expression" }]
+        },
+        { "name": "constant.numeric.ispp.innosetup", "match": "\\b(?:0[xX][0-9A-Fa-f]+|[0-9]+)[uUlL]*\\b" },
+        { "name": "constant.language.ispp.innosetup", "match": "\\b(?i:True|False|Yes|No|NULL)\\b" },
+        { "name": "support.type.ispp.innosetup", "match": "\\b(?i:any|int|str|func|void|array)\\b(?!\\s*\\()" },
+        { "name": "variable.language.ispp.innosetup", "match": "\\b__\\w+__\\b" },
+        { "name": "keyword.operator.wordlike.innosetup", "match": "\\b(?i:defined)\\b" },
+        { "name": "entity.name.function.ispp.innosetup", "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()" },
+        { "name": "variable.other.ispp.innosetup", "match": "\\b[A-Za-z_]\\w*\\b" },
+        { "name": "punctuation.separator.comma.innosetup", "match": "," },
+        { "name": "keyword.operator.ispp.innosetup", "match": "[-+*/%&|^~!<>=?:@]+" }
+      ]
+    },
+
+    "pascal": {
+      "patterns": [
+        { "include": "#directive" },
+        { "include": "#emit" },
+        { "include": "#pascal-comment" },
+        { "include": "#pascal-string" },
+        { "name": "constant.character.escape.pascalscript.innosetup", "match": "#(?:[0-9]+|\\$[0-9A-Fa-f]+)" },
+        {
+          "comment": "<event('InitializeWizard')>",
+          "match": "^\\s*(<)\\s*((?i:event))(?=\\s*\\()",
+          "captures": {
+            "1": { "name": "punctuation.definition.attribute.innosetup" },
+            "2": { "name": "entity.other.attribute-name.event.innosetup" }
+          }
+        },
+        {
+          "match": "\\b((?i:function|procedure))\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": { "name": "keyword.other.routine.pascalscript.innosetup" },
+            "2": { "name": "entity.name.function.pascalscript.innosetup" }
+          }
+        },
+        {
+          "name": "keyword.control.pascalscript.innosetup",
+          "match": "(?<!\\.)\\b(?i:begin|end|if|then|else|while|do|for|to|downto|repeat|until|case|of|try|except|finally|with|goto|exit|break|continue)\\b"
+        },
+        {
+          "name": "keyword.operator.wordlike.pascalscript.innosetup",
+          "match": "(?<!\\.)\\b(?i:not|and|or|xor|div|mod|shl|shr|in|is|as)\\b"
+        },
+        {
+          "name": "keyword.other.pascalscript.innosetup",
+          "match": "(?<!\\.)\\b(?i:program|const|type|var|out|label|function|procedure|forward|export|external|array|set|object|record|interface)\\b"
+        },
+        { "name": "constant.language.pascalscript.innosetup", "match": "(?<!\\.)\\b(?i:true|false|nil)\\b" },
+        { "name": "variable.language.pascalscript.innosetup", "match": "(?<!\\.)\\b(?i:Result)\\b" },
+        {
+          "name": "support.type.pascalscript.innosetup",
+          "match": "(?<!\\.)\\b(?i:AnsiChar|AnsiString|Boolean|Byte|ByteBool|Cardinal|Char|Currency|Double|DWORD|Extended|HWND|HRESULT|Int64|Integer|LongBool|LongInt|LongWord|NativeInt|NativeUInt|PAnsiChar|PChar|Single|ShortInt|SmallInt|String|UInt64|UINT|UnicodeString|Variant|WideChar|WideString|Word|WordBool)\\b"
+        },
+        { "name": "entity.name.type.pascalscript.innosetup", "match": "(?<!\\.)\\b[TE][A-Z]\\w*[a-z]\\w*\\b" },
+        {
+          "name": "constant.numeric.pascalscript.innosetup",
+          "match": "\\$[0-9A-Fa-f]+|\\b[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\\b"
+        },
+        { "name": "entity.name.function.pascalscript.innosetup", "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()" },
+        { "name": "variable.other.pascalscript.innosetup", "match": "\\b[A-Za-z_]\\w*\\b" },
+        { "name": "keyword.operator.pascalscript.innosetup", "match": ":=|<>|<=|>=|\\.\\.|[-+*/=<>@^]" },
+        { "name": "punctuation.separator.pascalscript.innosetup", "match": "[;,:.]" }
+      ]
+    },
+    "pascal-comment": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.pascalscript.innosetup",
+          "begin": "//",
+          "beginCaptures": { "0": { "name": "punctuation.definition.comment.innosetup" } },
+          "end": "(?=\\n)",
+          "patterns": [{ "include": "#continuation" }]
+        },
+        {
+          "name": "comment.block.pascalscript.innosetup",
+          "begin": "\\{",
+          "beginCaptures": { "0": { "name": "punctuation.definition.comment.begin.innosetup" } },
+          "end": "\\}",
+          "endCaptures": { "0": { "name": "punctuation.definition.comment.end.innosetup" } },
+          "patterns": [{ "include": "#emit" }]
+        },
+        {
+          "name": "comment.block.pascalscript.innosetup",
+          "begin": "\\(\\*",
+          "beginCaptures": { "0": { "name": "punctuation.definition.comment.begin.innosetup" } },
+          "end": "\\*\\)",
+          "endCaptures": { "0": { "name": "punctuation.definition.comment.end.innosetup" } }
+        }
+      ]
+    },
+    "pascal-string": {
+      "name": "string.quoted.single.innosetup",
+      "begin": "'",
+      "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.innosetup" } },
+      "end": "('(?!'))|(?=\\n)",
+      "endCaptures": { "1": { "name": "punctuation.definition.string.end.innosetup" } },
+      "patterns": [
+        { "name": "constant.character.escape.innosetup", "match": "''" },
+        { "include": "#inline" }
+      ]
+    }
+  }
+}
