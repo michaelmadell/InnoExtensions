@@ -1,8 +1,16 @@
 node_modules/
 *.wasm
+# The language server needs the compiled grammar
+!language-server/data/*.wasm
 
 # Created by Zed when it builds the dev extension
 zed/grammars/
 
 # Compiled output of the Tree-sitter CLI
 tree-sitter-innosetup/build/
+
+# Build output
+language-server/dist/
+language-server/release/
+zed/target/
+zed/extension.wasm

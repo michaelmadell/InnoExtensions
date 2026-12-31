@@ -3,3 +3,6 @@
 tree-sitter-innosetup/src/parser.c linguist-generated
 tree-sitter-innosetup/src/*.json linguist-generated
 tree-sitter-innosetup/src/tree_sitter/** linguist-generated
+
+language-server/data/innosetup.json linguist-generated
+*.wasm binary
