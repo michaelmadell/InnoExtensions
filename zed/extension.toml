@@ -4,12 +4,12 @@ version = "0.1.0"
 schema_version = 1
 authors = ["Michael Madell"]
 description = "Inno Setup script support: sections, Pascal Script and preprocessor directives."
-repository = "https://github.com/OWNER/InnoSupport"
+repository = "https://github.com/michaelmadell/InnoExtensions"
 
 # For local development the grammar is read from this repository's own history.
 # `rev` has to be a commit that contains tree-sitter-innosetup/src/parser.c.
 # Before publishing, change the URL to the GitHub repository.
 [grammars.innosetup]
-repository = "file:///C:/Users/monke/source/repos/InnoSupport"
+repository = "https://github.com/michaelmadell/InnoExtensions.git"
 rev = "0a6ec19acca626b0c38919bd6a4f1d5d21883ee4"
 path = "tree-sitter-innosetup"
