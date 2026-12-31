@@ -1,0 +1,3 @@
+# tree-sitter-cli downloads its binary in an install script.
+allowBuilds:
+  tree-sitter-cli: true

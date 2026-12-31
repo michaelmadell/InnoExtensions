@@ -1,0 +1,18 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "innosetup",
+      "camelcase": "InnoSetup",
+      "title": "Inno Setup",
+      "scope": "source.innosetup",
+      "file-types": ["iss", "isl"],
+      "injection-regex": "^(innosetup|inno|iss)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "description": "Inno Setup grammar for tree-sitter"
+  },
+  "bindings": {}
+}

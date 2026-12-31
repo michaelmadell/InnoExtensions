@@ -1,0 +1,211 @@
+==================
+Defines
+==================
+
+#define MyApp "My; App" ; trailing
+#define Add(int A, int B = 2) A + B
+#define Grouped (1 + 2)
+#define private X
+
+---
+
+(source_file
+  (preproc_directive
+    (preproc_define
+      (identifier)
+      (preproc_string))
+    (comment))
+  (preproc_directive
+    (preproc_define
+      (identifier)
+      (preproc_parameters
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (operator)
+        (preproc_number))
+      (identifier)
+      (operator)
+      (identifier)))
+  (preproc_directive
+    (preproc_define
+      (identifier)
+      (preproc_group
+        (preproc_number)
+        (operator)
+        (preproc_number))))
+  (preproc_directive
+    (preproc_define
+      (identifier))))
+
+==================
+Line spanning
+==================
+
+#define Sum \
+  1 + \
+  2
+[Setup]
+A=b \
+  c\
+B=d
+
+---
+
+(source_file
+  (preproc_directive
+    (preproc_define
+      (identifier)
+      (preproc_number)
+      (operator)
+      (preproc_number)))
+  (section
+    (section_header
+      (section_name))
+    (setting
+      (setting_key)
+      (setting_value
+        (text)
+        (text)))
+    (setting
+      (setting_key)
+      (setting_value
+        (text)))))
+
+==================
+Conditions, includes and short forms
+==================
+
+#ifdef UNICODE
+# include <x.iss>
+#endif
+#for {i = 0; i < 3; i++} Foo
+#error Something {#MyApp} bad
+#= MyApp
+
+---
+
+(source_file
+  (preproc_directive
+    (preproc_call
+      (identifier)))
+  (preproc_directive
+    (preproc_include
+      (preproc_string)))
+  (preproc_directive
+    (preproc_call))
+  (preproc_directive
+    (preproc_call
+      (preproc_group
+        (identifier)
+        (operator)
+        (preproc_number)
+        (identifier)
+        (operator)
+        (preproc_number)
+        (identifier)
+        (operator))
+      (identifier)))
+  (preproc_directive
+    (preproc_error
+      (text)
+      (inline_emit
+        (identifier))
+      (text)))
+  (preproc_directive
+    (preproc_call
+      (operator)
+      (identifier))))
+
+==================
+Inline expressions
+==================
+
+[Setup]
+AppName={#MyApp} v{#Str("}")}
+[Run]
+{#emit Lines}
+Filename: "{cm:Launch,{#StringChange(MyApp, '&', '&&')}}"
+
+---
+
+(source_file
+  (section
+    (section_header
+      (section_name))
+    (setting
+      (setting_key)
+      (setting_value
+        (inline_emit
+          (identifier))
+        (text)
+        (inline_emit
+          (identifier)
+          (preproc_group
+            (preproc_string))))))
+  (section
+    (section_header
+      (section_name))
+    (raw_line
+      (inline_emit
+        (identifier)
+        (identifier)))
+    (entry
+      (parameter
+        (parameter_name)
+        (parameter_value
+          (string
+            (constant
+              (constant_name)
+              (constant_argument)
+              (inline_emit
+                (identifier)
+                (preproc_group
+                  (identifier)
+                  (preproc_string)
+                  (preproc_string))))))))))
+
+==================
+Directives inside a Pascal statement
+==================
+
+[Code]
+procedure P;
+begin
+#ifdef X
+  if x in [1, 2..3] then
+#else
+  if y then
+#endif
+    exit;
+end;
+
+---
+
+(source_file
+  (code_section
+    (section_header
+      (section_name))
+    (routine
+      (identifier)
+      (block
+        (preproc_directive
+          (preproc_call
+            (identifier)))
+        (if_statement
+          (binary_expression
+            (identifier)
+            (set_literal
+              (number)
+              (range
+                (number)
+                (number))))
+          (preproc_directive
+            (preproc_call))
+          (if_statement
+            (identifier)
+            (preproc_directive
+              (preproc_call))
+            (expression_statement
+              (identifier))))))))

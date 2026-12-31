@@ -1,0 +1,168 @@
+==================
+Settings
+==================
+
+[Setup]
+AppName=My Program
+AppId={{8F3A-11}
+DefaultDirName={code:GetDir|{autopf}\Foo}
+Braces={not const} {
+Url=http://x/ ; not a comment
+Empty=
+; comment
+[/Setup]
+
+---
+
+(source_file
+  (section
+    (section_header
+      (section_name))
+    (setting
+      (setting_key)
+      (setting_value
+        (text)))
+    (setting
+      (setting_key)
+      (setting_value
+        (brace_escape)
+        (text)))
+    (setting
+      (setting_key)
+      (setting_value
+        (constant
+          (constant_name)
+          (constant_argument)
+          (constant
+            (constant_name))
+          (constant_argument))))
+    (setting
+      (setting_key)
+      (setting_value
+        (text)
+        (text)
+        (text)))
+    (setting
+      (setting_key)
+      (setting_value
+        (text)))
+    (setting
+      (setting_key))
+    (comment)
+    (section_end
+      (section_name))))
+
+==================
+Entries
+==================
+
+[Files]
+Source: "a""b"; DestDir: "{app}"; Flags: ignoreversion \
+  recursesubdirs; Check: IsX('a') and not (B or C)
+Name: x; Fla
+
+---
+
+(source_file
+  (section
+    (section_header
+      (section_name))
+    (entry
+      (parameter
+        (parameter_name)
+        (parameter_value
+          (string
+            (string_content)
+            (quote_escape)
+            (string_content))))
+      (parameter
+        (parameter_name)
+        (parameter_value
+          (string
+            (constant
+              (constant_name)))))
+      (parameter
+        (parameter_name)
+        (parameter_value
+          (word)
+          (word)))
+      (parameter
+        (parameter_name)
+        (parameter_value
+          (word)
+          (parameter_group
+            (string
+              (string_content)))
+          (word)
+          (word)
+          (parameter_group
+            (word)
+            (word)
+            (word)))))
+    (entry
+      (parameter
+        (parameter_name)
+        (parameter_value
+          (word)))
+      (parameter
+        (parameter_name)))))
+
+==================
+Unterminated string stays on its line
+==================
+
+[Dirs]
+Name: "{app}\data
+Name: "b"
+
+---
+
+(source_file
+  (section
+    (section_header
+      (section_name))
+    (entry
+      (parameter
+        (parameter_name)
+        (parameter_value
+          (string
+            (constant
+              (constant_name))
+            (string_content)))))
+    (entry
+      (parameter
+        (parameter_name)
+        (parameter_value
+          (string
+            (string_content)))))))
+
+==================
+Message placeholders
+==================
+
+[Messages]
+en.Welcome=Hello [name] %1 100% %n
+[Setup]
+A=%1
+
+---
+
+(source_file
+  (section
+    (section_header
+      (section_name))
+    (setting
+      (setting_key)
+      (setting_value
+        (text)
+        (placeholder)
+        (text)
+        (text)
+        (placeholder))))
+  (section
+    (section_header
+      (section_name))
+    (setting
+      (setting_key)
+      (setting_value
+        (text)))))

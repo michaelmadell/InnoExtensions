@@ -1,0 +1,210 @@
+==================
+Routines
+==================
+
+[Code]
+<event('InitializeWizard')>
+procedure P(const A: String; var B, C: Integer);
+var
+  S: array of String;
+begin
+end;
+function F: Integer; external 'F@files:a.dll stdcall';
+var
+  Z: Boolean;
+
+---
+
+(source_file
+  (code_section
+    (section_header
+      (section_name))
+    (routine
+      (attribute
+        (identifier)
+        (arguments
+          (string_expression
+            (string
+              (string_content)))))
+      (identifier)
+      (parameters
+        (parameter_declaration
+          (identifier)
+          (type_identifier
+            (identifier)))
+        (parameter_declaration
+          (identifier)
+          (identifier)
+          (type_identifier
+            (identifier))))
+      (var_section
+        (var_declaration
+          (identifier)
+          (array_type
+            (type_identifier
+              (identifier)))))
+      (block))
+    (routine
+      (identifier)
+      (type_identifier
+        (identifier))
+      (routine_directive
+        (string_expression
+          (string
+            (string_content)))))
+    (var_section
+      (var_declaration
+        (identifier)
+        (type_identifier
+          (identifier))))))
+
+==================
+Statements
+==================
+
+[Code]
+procedure P;
+begin
+  if a then b else begin c := {#MyApp}; end;
+  case x of 1, 2: a; 3..4: b; else c; end;
+  try a; except b; end;
+  for I := 0 to 9 do foo[I].bar^.baz(1, @P);
+  repeat Inc(I) until I > 3;
+end;
+
+---
+
+(source_file
+  (code_section
+    (section_header
+      (section_name))
+    (routine
+      (identifier)
+      (block
+        (if_statement
+          (identifier)
+          (expression_statement
+            (identifier))
+          (block
+            (assignment
+              (identifier)
+              (inline_emit
+                (identifier)))))
+        (case_statement
+          (identifier)
+          (case_branch
+            (number)
+            (number)
+            (expression_statement
+              (identifier)))
+          (case_branch
+            (range
+              (number)
+              (number))
+            (expression_statement
+              (identifier)))
+          (case_else
+            (expression_statement
+              (identifier))))
+        (try_statement
+          (expression_statement
+            (identifier))
+          (except_clause
+            (expression_statement
+              (identifier))))
+        (for_statement
+          (identifier)
+          (number)
+          (number)
+          (expression_statement
+            (call_expression
+              (member_expression
+                (dereference_expression
+                  (member_expression
+                    (index_expression
+                      (identifier)
+                      (identifier))
+                    (identifier)))
+                (identifier))
+              (arguments
+                (number)
+                (unary_expression
+                  (identifier))))))
+        (repeat_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (arguments
+                (identifier))))
+          (binary_expression
+            (identifier)
+            (number)))))))
+
+==================
+Comments and strings
+==================
+
+[Code]
+// one
+{ two {#Y} still two }
+(* three *)
+(*)
+const
+  A = 'it''s {app} {'#13#10'x';
+
+---
+
+(source_file
+  (code_section
+    (section_header
+      (section_name))
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (const_section
+      (const_declaration
+        (identifier)
+        (string_expression
+          (string
+            (string_content)
+            (quote_escape)
+            (string_content)
+            (constant
+              (constant_name))
+            (string_content)
+            (string_content))
+          (char_code)
+          (char_code)
+          (string
+            (string_content)))))))
+
+==================
+A section header ends unfinished code
+==================
+
+[Code]
+procedure P;
+begin
+  Foo(1,
+[Setup]
+A=b
+
+---
+
+(source_file
+  (code_section
+    (section_header
+      (section_name))
+    (routine
+      (identifier)))
+  (ERROR
+    (identifier)
+    (number))
+  (section
+    (section_header
+      (section_name))
+    (setting
+      (setting_key)
+      (setting_value
+        (text)))))
