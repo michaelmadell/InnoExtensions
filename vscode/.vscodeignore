@@ -1,0 +1,9 @@
+**
+!package.json
+!README.md
+!LICENSE*
+!language/**
+!syntaxes/**
+!dist/extension.js
+!dist/ThirdPartyNotices.txt
+!dist/server/**

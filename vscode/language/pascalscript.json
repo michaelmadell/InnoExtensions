@@ -1,0 +1,35 @@
+{
+  "comments": { "lineComment": "//", "blockComment": ["{", "}"] },
+  "brackets": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"],
+    ["begin", "end"],
+    ["try", "end"],
+    ["case", "end"],
+    ["record", "end"],
+    ["repeat", "until"]
+  ],
+  "colorizedBracketPairs": [["[", "]"], ["(", ")"]],
+  "autoClosingPairs": [
+    { "open": "{", "close": "}", "notIn": ["comment"] },
+    { "open": "[", "close": "]", "notIn": ["string", "comment"] },
+    { "open": "(", "close": ")", "notIn": ["string", "comment"] },
+    { "open": "'", "close": "'", "notIn": ["string", "comment"] }
+  ],
+  "surroundingPairs": [["{", "}"], ["[", "]"], ["(", ")"], ["'", "'"]],
+  "indentationRules": {
+    "increaseIndentPattern": {
+      "pattern": "^\\s*(?:(?:[^/']|'[^']*'|/(?!/))*\\b(?:begin|try|repeat|record|case\\b.*\\bof)|except|finally|else|var|const|type)\\s*(?://.*|\\{[^}]*\\}\\s*)?$",
+      "flags": "i"
+    },
+    "decreaseIndentPattern": {
+      "pattern": "^\\s*(?:(?:begin|end|until|except|finally)\\b|(?:var|const|type)\\s*$|(?:function|procedure)\\b)",
+      "flags": "i"
+    },
+    "indentNextLinePattern": {
+      "pattern": "^\\s*(?:(?:end\\s+)?else\\s+)?(?:if\\b.*\\bthen|(?:for|while|with)\\b.*\\bdo)\\s*(?://.*|\\{[^}]*\\}\\s*)?$",
+      "flags": "i"
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "name": "inno-setup-support",
+  "displayName": "Inno Setup Support",
+  "description": "Highlighting, completion, hover help, error checking and compiling for Inno Setup scripts (.iss, .isl).",
+  "version": "0.1.0",
+  "publisher": "michaelmadell",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michaelmadell/InnoExtensions.git",
+    "directory": "vscode"
+  },
+  "bugs": "https://github.com/michaelmadell/InnoExtensions/issues",
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets"
+  ],
+  "keywords": [
+    "inno setup",
+    "innosetup",
+    "iss",
+    "installer",
+    "pascal script"
+  ],
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:innosetup",
+    "onTaskType:innosetup"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Compiling is off in Restricted Mode, because a script can run programs while it is compiled.",
+      "restrictedConfigurations": [
+        "innosetup.compilerPath",
+        "innosetup.mainScript"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Compiling needs the script to be on disk."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "innosetup",
+        "aliases": [
+          "Inno Setup",
+          "innosetup"
+        ],
+        "extensions": [
+          ".iss",
+          ".isl"
+        ],
+        "configuration": "./language/innosetup.json"
+      },
+      {
+        "id": "innosetup-pascalscript",
+        "aliases": [],
+        "configuration": "./language/pascalscript.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "innosetup",
+        "scopeName": "source.innosetup",
+        "path": "./syntaxes/innosetup.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.pascalscript.innosetup": "innosetup-pascalscript"
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[innosetup]": {
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true,
+        "editor.quickSuggestions": {
+          "strings": "on",
+          "comments": "off",
+          "other": "on"
+        },
+        "editor.wordBasedSuggestions": "off"
+      }
+    },
+    "configuration": {
+      "title": "Inno Setup",
+      "properties": {
+        "innosetup.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Show problems found while editing, such as unknown directives, parameters and flags."
+        },
+        "innosetup.compilerPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Path of `ISCC.exe`, the Inno Setup command-line compiler. When empty, it is looked for on the `PATH` and in the usual installation folders."
+        },
+        "innosetup.mainScript": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Script that **Inno Setup: Compile Script** compiles, relative to the workspace folder. When empty, it compiles the script in the active editor. Set it when the project is split into files that a main script includes."
+        },
+        "innosetup.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "scope": "window",
+          "description": "Log the messages exchanged with the language server in the output panel."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "innosetup.compile",
+        "title": "Compile Script",
+        "category": "Inno Setup",
+        "icon": "$(play)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "innosetup.restartServer",
+        "title": "Restart Language Server",
+        "category": "Inno Setup"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "innosetup.compile",
+        "key": "ctrl+f9",
+        "when": "editorLangId == innosetup && isWorkspaceTrusted"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "innosetup.compile",
+          "when": "resourceLangId == innosetup && resourceExtname != .isl",
+          "group": "navigation@1"
+        }
+      ]
+    },
+    "taskDefinitions": [
+      {
+        "type": "innosetup",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "type": "string",
+            "description": "Script to compile. A relative path starts at the workspace folder."
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "More arguments for ISCC, such as /DMyVersion=1.2 or /Qp."
+          }
+        },
+        "when": "shellExecutionSupported"
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "innosetup",
+        "label": "Inno Setup errors",
+        "owner": "innosetup-compiler",
+        "source": "ISCC",
+        "fileLocation": "absolute",
+        "severity": "error",
+        "pattern": {
+          "regexp": "^Error on line (\\d+) in (.+?): (?!Column \\d+:$)(.+)$",
+          "line": 1,
+          "file": 2,
+          "message": 3
+        }
+      },
+      {
+        "name": "innosetup-code",
+        "label": "Inno Setup errors in [Code]",
+        "owner": "innosetup-compiler-code",
+        "source": "ISCC",
+        "fileLocation": "absolute",
+        "severity": "error",
+        "pattern": [
+          {
+            "regexp": "^Error on line (\\d+) in (.+?): Column (\\d+):$",
+            "line": 1,
+            "file": 2,
+            "column": 3
+          },
+          {
+            "regexp": "^(.+)$",
+            "message": 1
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:editor": "node scripts/build.mjs --tests && node dist-test/runEditorTests.cjs",
+    "package": "pnpm run typecheck && pnpm test && node scripts/build.mjs --production && vsce package --no-dependencies --out dist/"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "1.91.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "vscode-languageclient": "^12.0.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  }
+}
