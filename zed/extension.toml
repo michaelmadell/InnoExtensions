@@ -6,9 +6,14 @@ authors = ["Michael Madell"]
 description = "Inno Setup script support: sections, Pascal Script and preprocessor directives."
 repository = "https://github.com/michaelmadell/InnoExtensions"
 
-# For local development the grammar is read from this repository's own history.
-# `rev` has to be a commit that contains tree-sitter-innosetup/src/parser.c.
-# Before publishing, change the URL to the GitHub repository.
+[language_servers.innosetup-language-server]
+name = "Inno Setup Language Server"
+languages = ["Inno Setup"]
+
+[language_servers.innosetup-language-server.language_ids]
+"Inno Setup" = "innosetup"
+
+# Zed builds the grammar from this commit. After changing the grammar, commit and push it, then update rev.
 [grammars.innosetup]
 repository = "https://github.com/michaelmadell/InnoExtensions.git"
 rev = "0a6ec19acca626b0c38919bd6a4f1d5d21883ee4"
