@@ -1,0 +1,25 @@
+name = "Inno Setup"
+grammar = "innosetup"
+path_suffixes = ["iss", "isl", "ISS", "ISL"]
+line_comments = ["; "]
+tab_size = 2
+hard_tabs = false
+autoclose_before = ";:.,=}])\"' \n\t"
+brackets = [
+  { start = "(", end = ")", close = true, newline = true, not_in = ["string", "comment"] },
+  { start = "[", end = "]", close = true, newline = false, not_in = ["string", "comment"] },
+  { start = "{", end = "}", close = true, newline = false, not_in = ["comment"] },
+  { start = "\"", end = "\"", close = true, newline = false, not_in = ["string", "comment", "text", "code"] },
+  { start = "'", end = "'", close = true, newline = false, not_in = ["string", "comment", "text"] },
+]
+# Statements and declarations that go on to the next line. Blocks are in indents.scm.
+increase_indent_pattern = '(?i)^\s*((else\s+)?if\b.*\bthen|else|(for|while|with)\b.*\bdo|var|const|type)\s*$'
+decrease_indent_patterns = [
+  { pattern = '(?i)^\s*(except|finally)\b', valid_after = ["try"] },
+  { pattern = '(?i)^\s*else\b', valid_after = ["if"] },
+  { pattern = '(?i)^\s*begin\b', valid_after = ["control", "routine"] },
+]
+
+[overrides.code]
+line_comments = ["// "]
+block_comment = { start = "{ ", prefix = "", end = " }", tab_size = 0 }
