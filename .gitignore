@@ -1,0 +1,8 @@
+node_modules/
+*.wasm
+
+# Created by Zed when it builds the dev extension
+zed/grammars/
+
+# Compiled output of the Tree-sitter CLI
+tree-sitter-innosetup/build/

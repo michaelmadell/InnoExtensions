@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+tree-sitter-innosetup/src/parser.c linguist-generated
+tree-sitter-innosetup/src/*.json linguist-generated
+tree-sitter-innosetup/src/tree_sitter/** linguist-generated
